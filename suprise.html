@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tebak-Tebakan Cinta (Jawaban Salah Lari!) 💕</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%);
+      font-family: 'Segoe UI', sans-serif;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .container {
+      max-width: 90%;
+      padding: 30px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 25px;
+      box-shadow: 0 10px 40px rgba(255,105,180,0.4);
+      backdrop-filter: blur(10px);
+      animation: float 5s ease-in-out infinite;
+      position: relative;
+    }
+    h1 {
+      font-size: 2.6rem;
+      color: #ff4757;
+      margin-bottom: 20px;
+    }
+    #question {
+      font-size: 1.6rem;
+      margin: 20px 0;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin: 30px 0;
+    }
+    button.option {
+      padding: 16px 50px;
+      font-size: 1.35rem;
+      min-width: 240px;
+      background: #ff6b81;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 6px 18px rgba(255,107,129,0.4);
+      position: relative;
+    }
+    button.option:hover {
+      transform: scale(1.06);
+      background: #ff4757;
+    }
+    button.wrong {
+      background: #ff9ca8;
+    }
+    button.correct {
+      background: #2ecc71 !important;
+    }
+    #hint {
+      font-size: 1.3rem;
+      font-weight: bold;
+      min-height: 40px;
+      margin: 15px 0;
+    }
+    #progress {
+      font-size: 1.15rem;
+      color: #555;
+      margin-bottom: 15px;
+    }
+    .hidden { display: none; }
+    .hearts {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .heart-float {
+      position: absolute;
+      font-size: 2.8rem;
+      animation: fall 6s linear infinite;
+      opacity: 0.85;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-120vh) rotate(0deg); }
+      100% { transform: translateY(120vh) rotate(1440deg); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts" id="hearts"></div>
+
+  <div class="container" id="game">
+    <p id="question">Siap main? Klik mulai~</p>
+    <div id="progress"></div>
+    <div class="options" id="options"></div>
+    <div id="hint"></div>
+    <button id="startBtn">Mulai Sekarang 💕</button>
+    <div id="surprise" class="hidden">
+      <h1>SURPRISE BESAR! 🎉❤️</h1>
+      <p style="font-size: 1.7rem; margin: 30px 0;">
+        makasih ya udah jujur semua perasaan kamunya 🥰<br><br>
+        aku terharu banget lochh liatnya🥹🥹🥹<br>
+        <strong>Aku sayang kamu banget,</strong> dan aku tau kamu juga sayang aku bangettttttttt 💌<br><br>
+        hehehhehehehehhehehehehhehehehheheheheheheh
+      </p>
+      <button onclick="window.location.reload()">Main Lagi Yuk~</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "kamu lagi mikirin siapa nih sekarang?",
+        options: ["Temanmu", "Mantanmu", "firman dong, pacarku yg ganteng!"],
+        correct: 2
+      },
+      {
+        q: "Kalau aku bilang 'I miss you', kamu jawab apa?",
+        options: ["Siapa lu?", "Aku juga", "Kangen juga sayang 💕"],
+        correct: 2
+      },
+      {
+        q: "Apa yang paling bikin kamu deg-degan?",
+        options: ["Ujian", "Ketemu firman pacarkuu", "Film horor"],
+        correct: 1
+      },
+      {
+        q: "Kamu lebih suka apa: peluk lama atau cium cepet?",
+        options: ["Cium cepet", "Peluk lama", "Dua-duanya dong!,apalagi sama firmankuu"],
+        correct: 2
+      },
+      {
+        q: "menurutmu firman ganteng dan manis ga?",
+        options: ["Teh botol", "jelas dong firmanku ganteng dan manis", "Teh poci"],
+        correct: 1
+      },
+      {
+        q: "Apa yang selalu ada di hatimu?",
+        options: ["Dompet kosong", "firman firman dan firman", "Rindu"],
+        correct: 1
+      }
+    ];
+
+    let current = -1;
+    const qEl = document.getElementById('question');
+    const progressEl = document.getElementById('progress');
+    const optionsEl = document.getElementById('options');
+    const hintEl = document.getElementById('hint');
+    const startBtn = document.getElementById('startBtn');
+    const surpriseEl = document.getElementById('surprise');
+
+    function startGame() {
+      current = 0;
+      showQuestion();
+      startBtn.classList.add('hidden');
+      setInterval(createHeart, 3000); // Hati background lebih sering
+    }
+
+    function showQuestion() {
+      if (current >= questions.length) {
+        endGame();
+        return;
+      }
+      qEl.innerText = questions[current].q;
+      progressEl.innerText = `Pertanyaan ${current + 1} dari ${questions.length}`;
+      hintEl.innerText = '';
+      optionsEl.innerHTML = '';
+
+      questions[current].options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.classList.add('option');
+        btn.innerText = opt;
+
+        if (index === questions[current].correct) {
+          btn.classList.add('correct');
+          btn.onclick = () => handleCorrect(btn);
+        } else {
+          btn.classList.add('wrong');
+          btn.onmouseover = makeButtonRun;
+          btn.onclick = () => {
+            hintEl.innerText = "Salah! Coba lagi ya~ 😏";
+            makeButtonRun.call(btn);
+          };
+        }
+
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function handleCorrect(btn) {
+      hintEl.innerText = "Benar! Kamu tahu banget aku 💖";
+      hintEl.style.color = '#2ecc71';
+      btn.style.transform = 'scale(1.15)';
+      for (let i = 0; i < 15; i++) {
+        setTimeout(createHeart, i * 100);
+      }
+      setTimeout(() => {
+        current++;
+        showQuestion();
+      }, 1800); // Tunggu 1.8 detik lalu lanjut otomatis
+    }
+
+    function makeButtonRun() {
+      const maxX = window.innerWidth - 320;
+      const maxY = window.innerHeight - 220;
+      const newX = Math.floor(Math.random() * maxX);
+      const newY = Math.floor(Math.random() * maxY);
+
+      this.style.position = 'fixed';
+      this.style.zIndex = '10';
+      this.style.left = `${newX}px`;
+      this.style.top = `${newY}px`;
+      this.style.transition = 'all 0.5s ease-out';
+      this.style.transform = 'scale(0.85) rotate(5deg)';
+      setTimeout(() => {
+        this.style.transform = 'scale(1) rotate(0deg)';
+      }, 500);
+    }
+
+    function endGame() {
+      qEl.innerText = '';
+      optionsEl.innerHTML = '';
+      progressEl.classList.add('hidden');
+      hintEl.classList.add('hidden');
+      surpriseEl.classList.remove('hidden');
+      for (let i = 0; i < 80; i++) {
+        setTimeout(createHeart, i * 60);
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart-float');
+      heart.innerHTML = Math.random() > 0.4 ? '❤️' : '💖';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (Math.random() * 5 + 4) + 's';
+      heart.style.fontSize = (Math.random() * 2.5 + 1.5) + 'rem';
+      document.getElementById('hearts').appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }
+
+    // Event
+    startBtn.onclick = startGame;
+
+    // Hati background periodik
+    setInterval(() => {
+      if (Math.random() > 0.7) createHeart();
+    }, 1800);
+  </script>
+
+</body>
+</html>
